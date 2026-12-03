@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Dashboard Admin — Puskesmas Makassar (Sesuai Referensi)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-green: #064e3b;
+            --primary-dark: #022c22;
+            --accent-gold: #df9f1a;
+            --bg-page: #f1f5f9;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background: #cbd5e1;
+            color: #0f172a;
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Window Frame Mockup */
+        .window-frame {
+            width: 100%;
+            max-width: 1420px;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+            border: 2px solid #94a3b8;
+            display: flex;
+            min-height: 860px;
+        }
+
+        /* ─── SIDEBAR SESUAI SCREENSHOT NIRMAL KUMAR P (DENGAN TEMA HIJAU PUSKESMAS) ─── */
+        .mock-sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #022c22 0%, #064e3b 45%, #032017 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        /* Top Profile Box (Avatar Lingkaran + Nama + Email) */
+        .sidebar-user-top {
+            padding: 32px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 14px;
+        }
+
+        .sidebar-avatar-ring {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            padding: 3px;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .sidebar-avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: #ffffff;
+            border: 2px solid #df9f1a;
+            overflow: hidden;
+        }
+
+        .sidebar-user-name {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.98rem;
+            line-height: 1.2;
+            margin-bottom: 3px;
+        }
+
+        .sidebar-user-sub {
+            color: #a7f3d0;
+            font-size: 0.72rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        /* Nav Items Container */
+        .sidebar-nav {
+            padding: 0 0 16px 14px;
+            /* padding-left creates inset, right 0 for seamless active tab */
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .nav-category {
+            color: #6ee7b7;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 12px 14px 4px;
+            opacity: 0.75;
+        }
+
+        .nav-item-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 18px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border-top-left-radius: 28px;
+            border-bottom-left-radius: 28px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-item-link i {
+            font-size: 1.15rem;
+            width: 22px;
+            text-align: center;
+            color: #a7f3d0;
+            transition: transform 0.15s, color 0.15s;
+        }
+
+        .nav-item-link:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-item-link:hover i {
+            color: #df9f1a;
+        }
+
+        /* ─── TAB AKTIF: CURVED CUTOUT (INVERTED BORDER RADIUS) ─── */
+        .nav-item-link.active {
+            background: #f1f5f9;
+            /* matches canvas */
+            color: #064e3b !important;
+            font-weight: 800 !important;
+        }
+
+        .nav-item-link.active i {
+            color: #064e3b !important;
+        }
+
+        /* Lengkungan Inverted Atas */
+        .nav-item-link.active::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: transparent;
+            border-bottom-right-radius: 20px;
+            box-shadow: 6px 6px 0 6px #f1f5f9;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Lengkungan Inverted Bawah */
+        .nav-item-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: transparent;
+            border-top-right-radius: 20px;
+            box-shadow: 6px -6px 0 6px #f1f5f9;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Bottom Logout */
+        .sidebar-logout-box {
+            padding: 16px 20px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sidebar-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 999px;
+            transition: all 0.2s;
+        }
+
+        .btn-sidebar-logout:hover {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        /* ─── MAIN CONTENT CANVAS ─── */
+        .mock-main {
+            flex: 1;
+            background: #f1f5f9;
+            padding: 28px 36px 40px;
+            overflow-y: auto;
+        }
+
+        /* Top Header */
+        .dash-top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            gap: 16px;
+        }
+
+        .dash-welcome-text {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #064e3b;
+            letter-spacing: -0.02em;
+        }
+
+        .dash-welcome-sub {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .dash-search-pill {
+            position: relative;
+            width: 260px;
+        }
+
+        .dash-search-pill input {
+            width: 100%;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 8px 38px 8px 18px;
+            font-size: 0.82rem;
+            outline: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        .dash-toggle-pill {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 5px 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dash-toggle-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border: none;
+        }
+
+        .dash-toggle-btn.active {
+            background: #064e3b;
+            color: #fff;
+        }
+
+        .dash-toggle-btn.inactive {
+            background: transparent;
+            color: #94a3b8;
+        }
+
+        .dash-bell-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #064e3b;
+            position: relative;
+        }
+
+        .dash-bell-dot {
+            position: absolute;
+            top: 8px;
+            right: 9px;
+            width: 8px;
+            height: 8px;
+            background: #df9f1a;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        /* 4 KPI Over View Cards */
+        .dash-section-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 14px;
+        }
+
+        .kpi-row-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-ov-card {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            padding: 20px 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            position: relative;
+        }
+
+        .kpi-ov-card.alert-card {
+            background: #fff8f6;
+            border-color: #ffd6cc;
+        }
+
+        .kpi-ov-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 14px;
+        }
+
+        .kpi-ov-val {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #064e3b;
+            line-height: 1.1;
+        }
+
+        .kpi-ov-card.alert-card .kpi-ov-val {
+            color: #be123c;
+        }
+
+        .kpi-ov-lbl {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .kpi-info-badge {
+            position: absolute;
+            bottom: 16px;
+            right: 18px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* 2-Column Main Layout */
+        .dash-main-grid {
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 22px;
+        }
+
+        .left-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .left-top-widgets {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 18px;
+        }
+
+        .card-widget {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .widget-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .widget-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .user-icon-center {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: #ecfdf5;
+            color: #064e3b;
+            border: 1.5px solid #a7f3d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 14px;
+        }
+
+        .user-val-big {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #064e3b;
+            line-height: 1.1;
+        }
+
+        .user-sub-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Donut Widget */
+        .donut-widget-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .donut-chart-box {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            flex-shrink: 0;
+        }
+
+        .donut-center-pct {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #064e3b;
+            line-height: 1;
+        }
+
+        .donut-center-pct span {
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .donut-legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .donut-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-square {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .legend-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #334155;
+            line-height: 1.2;
+        }
+
+        .legend-val {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        /* Wide Chart */
+        .chart-card-wide {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Right Stack */
+        .right-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stores-card {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            padding: 22px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .stores-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .store-item-row {
+            display: grid;
+            grid-template-columns: 130px 1fr 65px;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .store-name-text {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .store-bar-track {
+            width: 100%;
+            height: 14px;
+            background: #f1f5f9;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .store-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #064e3b 0%, #10b981 100%);
+            border-radius: 999px;
+        }
+
+        .store-bar-fill.accent-gold {
+            background: linear-gradient(90deg, #df9f1a 0%, #f59e0b 100%);
+        }
+
+        .store-bar-fill.accent-teal {
+            background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+        }
+
+        .store-val-text {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #064e3b;
+            text-align: right;
+        }
+
+        .action-box-card {
+            background: linear-gradient(135deg, #064e3b 0%, #032a1f 100%);
+            border-radius: 20px;
+            padding: 22px;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(6, 78, 59, 0.25);
+            border: 1px solid rgba(223, 159, 26, 0.3);
+        }
+
+        .btn-gold-action-pill {
+            background: linear-gradient(135deg, #df9f1a 0%, #c78b10 100%);
+            color: #04241b;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(223, 159, 26, 0.35);
+            width: 100%;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="window-frame">
+
+        <!-- 1. SIDEBAR (Sesuai Screenshot Nirmal Kumar P + Tema Hijau Medis) -->
+        <aside class="mock-sidebar">
+            <div>
+                <!-- Top Profile Area (Avatar Lingkaran Sesuai Screenshot) -->
+                <div class="sidebar-user-top">
+                    <div class="sidebar-avatar-ring">
+                        <div class="sidebar-avatar-inner">A</div>
+                    </div>
+                    <div class="sidebar-user-name">Administrator</div>
+                    <div class="sidebar-user-sub">admin@puskesmas-makassar.go.id</div>
+                </div>
+
+                <!-- Nav List (Active Menu dengan Curved Cutout Tab) -->
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item-link active">
+                        <i class="bi bi-grid-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Live Antrean</span>
+                    </a>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-tv-fill"></i>
+                        <span>Layar TV</span>
+                    </a>
+
+                    <div class="nav-category">Master Medis</div>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-hospital-fill"></i>
+                        <span>Poliklinik</span>
+                    </a>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                        <span>Data Dokter</span>
+                    </a>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-person-lines-fill"></i>
+                        <span>Data Pasien</span>
+                    </a>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-capsule-pill"></i>
+                        <span>Obat &amp; Apotek</span>
+                    </a>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-diagram-3-fill"></i>
+                        <span>Alur / Flow Obat</span>
+                    </a>
+
+                    <div class="nav-category">Laporan</div>
+                    <a href="#" class="nav-item-link">
+                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                        <span>Cetak Laporan</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Bottom Logout (Icon Power + Logout) -->
+            <div class="sidebar-logout-box">
+                <a href="#" class="btn-sidebar-logout">
+                    <i class="bi bi-power"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- 2. MAIN DASHBOARD CONTENT -->
+        <main class="mock-main">
+
+            <!-- Top Header -->
+            <div class="dash-top-header">
+                <div>
+                    <h1 class="dash-welcome-text">Welcome, Administrator !</h1>
+                    <p class="dash-welcome-sub">Selamat Pagi &bull; Panel Informasi &amp; Monitoring Antrean Puskesmas
+                        Makassar</p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="dash-search-pill">
+                        <input type="text" placeholder="Search pasien, NIK...">
+                        <i class="bi bi-search"
+                            style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.85rem;"></i>
+                    </div>
+
+                    <div class="dash-toggle-pill">
+                        <button class="dash-toggle-btn active"><i class="bi bi-sun-fill"></i></button>
+                        <button class="dash-toggle-btn inactive"><i class="bi bi-moon-fill"></i></button>
+                    </div>
+
+                    <div class="dash-bell-btn">
+                        <i class="bi bi-bell-fill"></i>
+                        <span class="dash-bell-dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- "Over View" Row (4 KPI Cards) -->
+            <div class="dash-section-title">Over View</div>
+
+            <div class="kpi-row-grid">
+                <div class="kpi-ov-card">
+                    <div class="kpi-ov-icon-box bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i class="bi bi-box-seam-fill"></i>
+                    </div>
+                    <div class="kpi-ov-val">5,483</div>
+                    <div class="kpi-ov-lbl">Total Antrean Hari Ini</div>
+                </div>
+
+                <div class="kpi-ov-card">
+                    <div class="kpi-ov-icon-box bg-cyan-50 text-cyan-800 border border-cyan-200">
+                        <i class="bi bi-stack"></i>
+                    </div>
+                    <div class="kpi-ov-val">2,859</div>
+                    <div class="kpi-ov-lbl">Pasien Selesai Dilayani</div>
+                </div>
+
+                <div class="kpi-ov-card">
+                    <div class="kpi-ov-icon-box bg-emerald-100/60 text-emerald-900 border border-emerald-300">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div class="kpi-ov-val">5,483</div>
+                    <div class="kpi-ov-lbl">Sedang Antre / Diperiksa</div>
+                </div>
+
+                <div class="kpi-ov-card alert-card">
+                    <div class="kpi-ov-icon-box bg-rose-100 text-rose-700 border border-rose-200">
+                        <i class="bi bi-basket-fill"></i>
+                    </div>
+                    <div class="kpi-ov-val">38</div>
+                    <div class="kpi-ov-lbl" style="color: #9f1239;">Stok Obat Kritis (&le; 10)</div>
+                    <div class="kpi-info-badge">i</div>
+                </div>
+            </div>
+
+            <!-- Two Column Main Layout -->
+            <div class="dash-main-grid">
+
+                <!-- Left Stack -->
+                <div class="left-stack">
+                    <!-- Top Row: No of users + Inventory Values -->
+                    <div class="left-top-widgets">
+                        <div class="card-widget">
+                            <div class="widget-head-row">
+                                <span class="widget-title">No of users</span>
+                                <span style="color:#94a3b8; font-size:1.1rem;"><i
+                                        class="bi bi-three-dots-vertical"></i></span>
+                            </div>
+                            <div class="user-icon-center">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                            <div class="user-val-big">583 K</div>
+                            <div class="user-sub-label">Total Customers (Pasien)</div>
+                        </div>
+
+                        <div class="card-widget">
+                            <div class="widget-head-row">
+                                <span class="widget-title">Inventory Values</span>
+                            </div>
+                            <div class="donut-widget-body">
+                                <div class="donut-chart-box">
+                                    <canvas id="chartDonutDemo"></canvas>
+                                    <div class="donut-center-pct">
+                                        68%
+                                        <span>Selesai</span>
+                                    </div>
+                                </div>
+                                <div class="donut-legend-list">
+                                    <div class="donut-legend-item">
+                                        <div class="legend-square" style="background: #064e3b;"></div>
+                                        <div>
+                                            <div class="legend-title">Sold units (Selesai)</div>
+                                            <div class="legend-val">3,728 Pasien (68%)</div>
+                                        </div>
+                                    </div>
+                                    <div class="donut-legend-item">
+                                        <div class="legend-square" style="background: #a7f3d0;"></div>
+                                        <div>
+                                            <div class="legend-title">Total units (Antre)</div>
+                                            <div class="legend-val">1,755 Pasien (32%)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Expense vs Profit -->
+                    <div class="chart-card-wide">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="widget-title text-base">Expense vs Profit</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Grafik Tren Kunjungan Pasien Rawat Jalan (7
+                                    Hari Terakhir)</p>
+                            </div>
+                            <div
+                                style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 14px; font-size: 0.75rem; font-weight: 700; color: #64748b;">
+                                Last 7 days
+                            </div>
+                        </div>
+
+                        <div style="height: 240px; position: relative;">
+                            <canvas id="chartExpenseDemo"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Stack -->
+                <div class="right-stack">
+                    <div class="stores-card">
+                        <div class="widget-head-row mb-2">
+                            <span class="widget-title">Top 10 Stores by sales</span>
+                            <span class="text-xs font-bold text-slate-400">Total Kunjungan</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4">Distribusi kedatangan pasien berdasarkan layanan
+                            Poliklinik</p>
+
+                        <div class="stores-list">
+                            <div class="store-item-row">
+                                <div class="store-name-text">Poli Umum</div>
+                                <div class="store-bar-track">
+                                    <div class="store-bar-fill" style="width: 92%;"></div>
+                                </div>
+                                <div class="store-val-text">874k</div>
+                            </div>
+
+                            <div class="store-item-row">
+                                <div class="store-name-text">Poli Gigi &amp; Mulut</div>
+                                <div class="store-bar-track">
+                                    <div class="store-bar-fill accent-gold" style="width: 78%;"></div>
+                                </div>
+                                <div class="store-val-text">721k</div>
+                            </div>
+
+                            <div class="store-item-row">
+                                <div class="store-name-text">Poli KIA &amp; KB</div>
+                                <div class="store-bar-track">
+                                    <div class="store-bar-fill accent-teal" style="width: 65%;"></div>
+                                </div>
+                                <div class="store-val-text">590k</div>
+                            </div>
+
+                            <div class="store-item-row">
+                                <div class="store-name-text">Poli Lansia / Geriatri</div>
+                                <div class="store-bar-track">
+                                    <div class="store-bar-fill" style="width: 58%;"></div>
+                                </div>
+                                <div class="store-val-text">505k</div>
+                            </div>
+
+                            <div class="store-item-row">
+                                <div class="store-name-text">Poli Anak &amp; Imunisasi</div>
+                                <div class="store-bar-track">
+                                    <div class="store-bar-fill accent-gold" style="width: 44%;"></div>
+                                </div>
+                                <div class="store-val-text">395k</div>
+                            </div>
+
+                            <div class="store-item-row">
+                                <div class="store-name-text">Farmasi &amp; Apotek</div>
+                                <div class="store-bar-track">
+                                    <div class="store-bar-fill accent-teal" style="width: 38%;"></div>
+                                </div>
+                                <div class="store-val-text">344k</div>
+                            </div>
+
+                            <div class="store-item-row">
+                                <div class="store-name-text">Laboratorium</div>
+                                <div class="store-bar-track">
+                                    <div class="store-bar-fill" style="width: 30%;"></div>
+                                </div>
+                                <div class="store-val-text">274k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-box-card">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center font-bold text-lg shadow-sm">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-white">Aksi Cepat Loket</h4>
+                                <p class="text-xs text-emerald-200">Pusat penerbitan &amp; monitoring</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-emerald-100 leading-relaxed mb-4">
+                            Terbitkan nomor antrean pasien secara instan atau buka monitor display TV ruang tunggu.
+                        </p>
+
+                        <div class="flex flex-col gap-2.5">
+                            <button class="btn-gold-action-pill">
+                                <i class="bi bi-ticket-perforated-fill text-base"></i>
+                                <span>+ Terbitkan Antrean Cepat</span>
+                            </button>
+                            <a href="display/index.php" target="_blank"
+                                class="w-full py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 border border-white/20 transition-all text-center">
+                                <i class="bi bi-tv-fill text-amber-400"></i>
+                                <span>Layar TV Antrean ↗</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        // Donut Chart
+        new Chart(document.getElementById('chartDonutDemo'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Sold units (Selesai)', 'Total units (Antre)'],
+                datasets: [{
+                    data: [68, 32],
+                    backgroundColor: ['#064e3b', '#a7f3d0'],
+                    borderWidth: 0,
+                    hoverOffset: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // Area Line Chart (Expense vs Profit)
+        const ctxL = document.getElementById('chartExpenseDemo').getContext('2d');
+        const gGreen = ctxL.createLinearGradient(0, 0, 0, 200);
+        gGreen.addColorStop(0, 'rgba(6, 78, 59, 0.28)');
+        gGreen.addColorStop(1, 'rgba(6, 78, 59, 0.0)');
+
+        const gGold = ctxL.createLinearGradient(0, 0, 0, 200);
+        gGold.addColorStop(0, 'rgba(223, 159, 26, 0.22)');
+        gGold.addColorStop(1, 'rgba(223, 159, 26, 0.0)');
+
+        new Chart(ctxL, {
+            type: 'line',
+            data: {
+                labels: ['15 Nov', '16 Nov', '17 Nov', '18 Nov', '19 Nov', '20 Nov', '21 Nov'],
+                datasets: [
+                    {
+                        label: 'Pasien Selesai',
+                        data: [14, 22, 18, 32, 28, 42, 38],
+                        borderColor: '#064e3b',
+                        backgroundColor: gGreen,
+                        fill: true,
+                        tension: 0.42,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#064e3b',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    },
+                    {
+                        label: 'Estimasi Kedatangan',
+                        data: [10, 16, 13, 23, 20, 30, 27],
+                        borderColor: '#df9f1a',
+                        backgroundColor: gGold,
+                        fill: true,
+                        tension: 0.42,
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        pointBackgroundColor: '#df9f1a',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            boxWidth: 10,
+                            boxHeight: 10,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            font: { size: 11, weight: 'bold' },
+                            color: '#64748b'
+                        }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

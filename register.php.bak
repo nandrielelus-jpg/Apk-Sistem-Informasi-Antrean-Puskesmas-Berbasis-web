@@ -1,0 +1,662 @@
+<?php
+session_start();
+require_once 'config/koneksi.php';
+
+if (isset($_SESSION['user_id'])) {
+    header("Location: index.php");
+    exit;
+}
+
+$error   = '';
+$success = '';
+$old     = $_POST ?? [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username      = trim($_POST['username'] ?? '');
+    $password      = trim($_POST['password'] ?? '');
+    $nik           = trim($_POST['nik'] ?? '');
+    $nama          = trim($_POST['nama'] ?? '');
+    $tanggal_lahir = trim($_POST['tanggal_lahir'] ?? '');
+    $jenis_kelamin = trim($_POST['jenis_kelamin'] ?? '');
+    $alamat        = trim($_POST['alamat'] ?? '');
+
+    if (empty($username) || empty($password) || empty($nik) || empty($nama) || empty($tanggal_lahir)) {
+        $error = 'Harap isi semua field yang wajib!';
+    } elseif (strlen($nik) < 8 || !ctype_digit($nik)) {
+        $error = 'NIK harus berupa angka (minimal 8 digit, standar 16 digit)!';
+    } else {
+        // Normalisasi & validasi tanggal lahir (menangani salah ketik tahun 5 digit seperti 72006)
+        $tgl_clean = $tanggal_lahir;
+        if (preg_match('/^(\d+)-(\d{1,2})-(\d{1,2})$/', $tanggal_lahir, $m)) {
+            $y  = $m[1];
+            $mo = (int)$m[2];
+            $d  = (int)$m[3];
+            if (strlen($y) > 4) {
+                $last4 = substr($y, -4);
+                if ((int)$last4 >= 1900 && (int)$last4 <= (int)date('Y')) {
+                    $y = $last4;
+                }
+            }
+            $tgl_clean = sprintf('%04d-%02d-%02d', (int)$y, $mo, $d);
+        }
+
+        $parts = explode('-', $tgl_clean);
+        $isValidDate = false;
+        if (count($parts) === 3) {
+            $year  = (int)$parts[0];
+            $month = (int)$parts[1];
+            $day   = (int)$parts[2];
+            if (checkdate($month, $day, $year) && $year >= 1900 && $year <= (int)date('Y') && $tgl_clean <= date('Y-m-d')) {
+                $isValidDate = true;
+                $tanggal_lahir = $tgl_clean;
+                $old['tanggal_lahir'] = $tgl_clean;
+            }
+        }
+
+        if (!$isValidDate) {
+            $error = 'Format tanggal lahir tidak valid atau melebihi tanggal hari ini!';
+        } else {
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
+            $stmt->execute([$username]);
+            if ($stmt->fetch()) {
+                $error = 'Username sudah digunakan, silakan pilih yang lain!';
+            } else {
+                $stmt = $pdo->prepare("SELECT id_pasien FROM pasien WHERE nik = ?");
+                $stmt->execute([$nik]);
+                if ($stmt->fetch()) {
+                    $error = 'NIK sudah terdaftar di sistem!';
+                } else {
+                    try {
+                        $pdo->beginTransaction();
+                        $hashed = password_hash($password, PASSWORD_DEFAULT);
+                        $pdo->prepare("INSERT INTO users (username, password, role) VALUES (?, ?, 'pasien')")->execute([$username, $hashed]);
+                        $id_user = $pdo->lastInsertId();
+                        $pdo->prepare("INSERT INTO pasien (nik, nama, tanggal_lahir, jenis_kelamin, alamat, id_user) VALUES (?, ?, ?, ?, ?, ?)")
+                            ->execute([$nik, $nama, $tanggal_lahir, $jenis_kelamin, $alamat, $id_user]);
+                        $pdo->commit();
+                        $success = 'Pendaftaran berhasil! Silakan login untuk melanjutkan.';
+                        $old = []; // kosongkan form setelah berhasil
+                    } catch (Exception $e) {
+                        $pdo->rollBack();
+                        $error = 'Terjadi kesalahan: ' . $e->getMessage();
+                    }
+                }
+            }
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Pasien — Puskesmas Makassar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            background: linear-gradient(145deg, #dbeeff 0%, #c7e4fb 40%, #b5d8f7 70%, #a8d0f5 100%);
+            padding: 32px 20px;
+        }
+
+        /* ========== CARD ========== */
+        .reg-card {
+            background: #fff;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 32px 6px 32px 32px;
+            padding: 0 0 36px 0;
+            box-shadow:
+                0 2px 8px rgba(0,0,0,.06),
+                0 16px 48px rgba(30,100,200,.14),
+                0 32px 80px rgba(30,100,200,.07);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Blob dekorasi */
+        .card-blob {
+            position: absolute;
+            bottom: -50px; right: -50px;
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            opacity: 0.10;
+            pointer-events: none;
+        }
+        .card-blob2 {
+            position: absolute;
+            top: -40px; left: -40px;
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            opacity: 0.10;
+            pointer-events: none;
+        }
+
+        /* ========== HEADER CARD ========== */
+        .card-header-area {
+            background: linear-gradient(135deg, #16a34a 0%, #14532d 100%);
+            padding: 28px 32px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header-area::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .card-header-area::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; left: -40px;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .header-icon {
+            width: 54px; height: 54px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.22);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 14px;
+            position: relative; z-index: 1;
+        }
+
+        .header-icon i { font-size: 1.8rem; color: #fff; }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.4px;
+            line-height: 1.2;
+            margin-bottom: 4px;
+            position: relative; z-index: 1;
+        }
+
+        .card-subtitle {
+            font-size: 0.79rem;
+            color: rgba(255,255,255,.70);
+            position: relative; z-index: 1;
+        }
+
+        /* ========== FORM BODY ========== */
+        .form-body { padding: 28px 32px 0; }
+
+        /* Section label */
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: #16a34a;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #d1fae5;
+        }
+
+        /* Divider */
+        .section-divider { margin: 20px 0 18px; }
+
+        /* ========== ALERT ========== */
+        .alert-error, .alert-success {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            animation: fadeSlide .22s ease;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-left: 4px solid #16a34a;
+            color: #14532d;
+        }
+
+        .alert-error i   { color: #dc2626; flex-shrink: 0; font-size: 1rem; margin-top: 1px; }
+        .alert-success i { color: #16a34a; flex-shrink: 0; font-size: 1rem; margin-top: 1px; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== FLOATING LABEL ========== */
+        .fl-field {
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .fl-field input,
+        .fl-field select,
+        .fl-field textarea {
+            width: 100%;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 0.87rem;
+            font-family: 'Inter', sans-serif;
+            color: #111827;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+
+        .fl-field input,
+        .fl-field select {
+            height: 52px;
+            padding: 18px 42px 6px 14px;
+        }
+
+        .fl-field textarea {
+            padding: 18px 14px 8px;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .fl-field input:focus,
+        .fl-field select:focus,
+        .fl-field textarea:focus {
+            background: #fff;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34,197,94,.13);
+        }
+
+        .fl-field label {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+            color: #9ca3af;
+            font-weight: 500;
+            pointer-events: none;
+            transition: top .18s, font-size .18s, color .18s, transform .18s;
+        }
+
+        /* textarea label */
+        .fl-field.is-textarea label {
+            top: 16px;
+            transform: none;
+        }
+
+        .fl-field input:focus + label,
+        .fl-field input:not(:placeholder-shown) + label,
+        .fl-field select:focus + label,
+        .fl-field select:not([value=""]) + label,
+        .fl-field.focused label,
+        .fl-field.has-val label {
+            top: 9px;
+            transform: none;
+            font-size: 0.66rem;
+            color: #16a34a;
+            font-weight: 700;
+        }
+
+        .fl-field.is-textarea.focused label,
+        .fl-field.is-textarea.has-val label {
+            top: 6px;
+            font-size: 0.66rem;
+            color: #16a34a;
+            font-weight: 700;
+        }
+
+        /* Ikon aksi kanan */
+        .fl-icon-r {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 1rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            display: flex;
+            transition: color .2s;
+        }
+
+        .fl-icon-r:hover { color: #16a34a; }
+
+        /* Row 2 kolom */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* ========== SELECT STYLING ========== */
+        .fl-field select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        /* ========== TOMBOL ========== */
+        .btn-daftar {
+            width: 100%;
+            height: 50px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 50%, #16a34a 100%);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform .15s, box-shadow .2s, filter .15s;
+            box-shadow: 0 4px 18px rgba(34,197,94,.35);
+        }
+
+        .btn-daftar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(34,197,94,.48);
+            filter: brightness(1.04);
+        }
+
+        .btn-daftar:active { transform: translateY(0); }
+
+        /* ========== FOOTER CARD ========== */
+        .card-footer-links {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 0.79rem;
+            color: #6b7280;
+        }
+
+        .card-footer-links a {
+            color: #16a34a;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .card-footer-links a:hover { text-decoration: underline; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            font-size: 0.77rem;
+            color: #6b7280;
+            text-decoration: none;
+            transition: color .2s;
+        }
+
+        .back-link:hover { color: #16a34a; }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .reg-card   { border-radius: 20px; }
+            .form-body  { padding: 22px 20px 0; }
+            .two-col    { grid-template-columns: 1fr; }
+            .card-header-area { padding: 22px 20px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="reg-card">
+    <div class="card-blob"></div>
+    <div class="card-blob2"></div>
+
+    <!-- ======= HEADER CARD ======= -->
+    <div class="card-header-area">
+        <div class="header-icon">
+            <i class="bi bi-person-plus-fill"></i>
+        </div>
+        <div class="card-title">Pendaftaran Pasien Baru</div>
+        <div class="card-subtitle">Puskesmas Makassar — Provinsi Sulawesi Selatan</div>
+    </div>
+
+    <!-- ======= FORM BODY ======= -->
+    <div class="form-body">
+
+        <!-- ALERT ERROR -->
+        <?php if ($error): ?>
+        <div class="alert-error" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <div><?= htmlspecialchars($error) ?></div>
+        </div>
+        <?php endif; ?>
+
+        <!-- ALERT SUCCESS -->
+        <?php if ($success): ?>
+        <div class="alert-success" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+                <?= htmlspecialchars($success) ?>
+                &nbsp;<a href="login.php" style="color:#16a34a;font-weight:700;">Login sekarang →</a>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <form method="POST" action="" autocomplete="off" novalidate>
+
+            <!-- ---- SEKSI: INFORMASI AKUN ---- -->
+            <div class="section-label">
+                <i class="bi bi-shield-lock-fill"></i> Informasi Akun
+            </div>
+
+            <div class="two-col">
+                <!-- Username -->
+                <div class="fl-field">
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder=" "
+                        required
+                        value="<?= htmlspecialchars($old['username'] ?? '') ?>"
+                    >
+                    <label for="username">Username</label>
+                    <span class="fl-icon-r"><i class="bi bi-person"></i></span>
+                </div>
+
+                <!-- Password -->
+                <div class="fl-field">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder=" "
+                        required
+                    >
+                    <label for="password">Password</label>
+                    <button type="button" class="fl-icon-r" onclick="togglePwd()" title="Tampilkan/Sembunyikan">
+                        <i class="bi bi-eye-slash" id="eyeIco"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ---- SEKSI: IDENTITAS PASIEN ---- -->
+            <div class="section-label section-divider">
+                <i class="bi bi-person-vcard-fill"></i> Identitas Pasien
+            </div>
+
+            <!-- NIK -->
+            <div class="fl-field">
+                <input
+                    type="text"
+                    id="nik"
+                    name="nik"
+                    placeholder=" "
+                    maxlength="16"
+                    required
+                    inputmode="numeric"
+                    value="<?= htmlspecialchars($old['nik'] ?? '') ?>"
+                >
+                <label for="nik">NIK (16 Digit)</label>
+                <span class="fl-icon-r"><i class="bi bi-credit-card-2-front"></i></span>
+            </div>
+
+            <!-- Nama Lengkap -->
+            <div class="fl-field">
+                <input
+                    type="text"
+                    id="nama"
+                    name="nama"
+                    placeholder=" "
+                    required
+                    value="<?= htmlspecialchars($old['nama'] ?? '') ?>"
+                >
+                <label for="nama">Nama Lengkap</label>
+                <span class="fl-icon-r"><i class="bi bi-person-badge"></i></span>
+            </div>
+
+            <!-- Tanggal Lahir & Jenis Kelamin -->
+            <div class="two-col">
+                <div class="fl-field has-val">
+                    <input
+                        type="date"
+                        id="tanggal_lahir"
+                        name="tanggal_lahir"
+                        placeholder=" "
+                        required
+                        min="1900-01-01"
+                        max="<?= date('Y-m-d') ?>"
+                        value="<?= htmlspecialchars($old['tanggal_lahir'] ?? '') ?>"
+                    >
+                    <label for="tanggal_lahir">Tanggal Lahir</label>
+                </div>
+
+                <div class="fl-field has-val" style="position:relative;">
+                    <select id="jenis_kelamin" name="jenis_kelamin" required>
+                        <option value="L" <?= (($old['jenis_kelamin'] ?? '') === 'L') ? 'selected' : '' ?>>Laki-Laki</option>
+                        <option value="P" <?= (($old['jenis_kelamin'] ?? '') === 'P') ? 'selected' : '' ?>>Perempuan</option>
+                    </select>
+                    <label for="jenis_kelamin">Jenis Kelamin</label>
+                    <span class="select-arrow"><i class="bi bi-chevron-down"></i></span>
+                </div>
+            </div>
+
+            <!-- Alamat -->
+            <div class="fl-field is-textarea has-val">
+                <textarea
+                    id="alamat"
+                    name="alamat"
+                    rows="2"
+                    required
+                    placeholder=" "
+                ><?= htmlspecialchars($old['alamat'] ?? '') ?></textarea>
+                <label for="alamat">Alamat Lengkap</label>
+            </div>
+
+            <!-- Tombol Daftar -->
+            <button type="submit" class="btn-daftar">
+                <i class="bi bi-person-check-fill"></i>
+                Daftar Sekarang
+            </button>
+
+        </form>
+
+        <!-- Footer -->
+        <div class="card-footer-links">
+            <p>Sudah punya akun? <a href="login.php">Login di sini</a></p>
+            <a href="index.php" class="back-link">
+                <i class="bi bi-arrow-left"></i> Kembali ke Beranda
+            </a>
+        </div>
+
+    </div><!-- /form-body -->
+</div><!-- /reg-card -->
+
+<script>
+    // Toggle show/hide password
+    function togglePwd() {
+        const pwd  = document.getElementById('password');
+        const ico  = document.getElementById('eyeIco');
+        const show = pwd.type === 'password';
+        pwd.type   = show ? 'text' : 'password';
+        ico.className = show ? 'bi bi-eye' : 'bi bi-eye-slash';
+    }
+
+    // Auto-koreksi & validasi tanggal lahir (cegah tahun > 4 digit)
+    const tglInput = document.getElementById('tanggal_lahir');
+    if (tglInput) {
+        const sanitizeDate = function() {
+            if (!tglInput.value) return;
+            const parts = tglInput.value.split('-');
+            if (parts.length === 3 && parts[0].length > 4) {
+                // Ambil 4 digit terakhir (misal typo 72006 -> 2006)
+                const fixedYear = parts[0].slice(-4);
+                tglInput.value = `${fixedYear}-${parts[1]}-${parts[2]}`;
+            }
+        };
+        tglInput.addEventListener('input', sanitizeDate);
+        tglInput.addEventListener('change', sanitizeDate);
+        tglInput.addEventListener('blur', sanitizeDate);
+
+        const form = tglInput.closest('form');
+        if (form) {
+            form.addEventListener('submit', sanitizeDate);
+        }
+    }
+
+    // Textarea: detect focus/blur untuk floating label
+    document.querySelectorAll('.fl-field.is-textarea textarea').forEach(el => {
+        const field = el.closest('.fl-field');
+        el.addEventListener('focus', () => field.classList.add('focused'));
+        el.addEventListener('blur',  () => {
+            field.classList.remove('focused');
+            if (el.value.trim()) field.classList.add('has-val');
+            else field.classList.remove('has-val');
+        });
+    });
+</script>
+
+</body>
+</html>

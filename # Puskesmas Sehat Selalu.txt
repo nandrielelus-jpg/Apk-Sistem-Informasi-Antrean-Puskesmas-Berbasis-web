@@ -1,0 +1,76 @@
+# Puskesmas Sehat Selalu
+
+[Puskesmas](http://localhost/apk%20puskesmas/index.php)
+- [Layanan](http://localhost/apk%20puskesmas/index.php#layanan)
+- [Jadwal Dokter](http://localhost/apk%20puskesmas/index.php#jadwal)
+- [Login](http://localhost/apk%20puskesmas/login.php)
+- [Daftar Pasien](http://localhost/apk%20puskesmas/register.php)
+[Layanan](http://localhost/apk%20puskesmas/index.php#layanan)
+[Jadwal Dokter](http://localhost/apk%20puskesmas/index.php#jadwal)
+[Login](http://localhost/apk%20puskesmas/login.php)
+[Daftar Pasien](http://localhost/apk%20puskesmas/register.php)
+
+# sistem informasi pelayanan masyarakat di puskesmas berbasis web
+Kami hadir untuk memberikan pelayanan medis terbaik dan tercepat bagi Anda dan keluarga.
+[Ambil Antrean Sekarang](http://localhost/apk%20puskesmas/register.php)
+
+## Meet Our Expert Doctors
+Our team of experienced and compassionate doctors is here to provide you with the best possible care, every step of the way.
+
+##### dr. Budi Santoso
+Poli Umum
+
+##### drg. Siti Rahayu
+Poli Gigi
+
+##### dr. Rina Marlina, Sp.OG
+Poli KIA
+
+##### Dr. Sarah Mitchell
+General Physician
+
+## Tenaga Medis Berpengalaman
+Puskesmas kami didukung oleh tenaga medis dan dokter-dokter terbaik yang berdedikasi tinggi, siap memberikan solusi kesehatan terbaik untuk Anda dan keluarga.
+Menjadi fasilitas kesehatan tingkat pertama yang terpercaya, unggul dalam pelayanan, inovatif, dan berpusat pada keselamatan serta kepuasan pasien.
+- 
+                                     Pelayanan Prima Terpadu
+                                
+- 
+                                     Peralatan Medis Modern
+                                
+
+## Jadwal Praktik Dokter
+Cek jadwal dokter sebelum Anda datang ke Puskesmas
+
+##### Puskesmas
+Sistem Pelayanan Masyarakat Terpadu Berbasis Web.
+
+###### Tentang Kami
+Memberikan perawatan kesehatan terbaik dengan fasilitas lengkap dan pelayanan yang bersahabat.
+
+###### Layanan
+- [Pemeriksaan Umum](http://localhost/apk%20puskesmas/index.php)
+- [Klinik Gigi](http://localhost/apk%20puskesmas/index.php)
+- [Kesehatan Ibu & Anak](http://localhost/apk%20puskesmas/index.php)
+- [Laboratorium](http://localhost/apk%20puskesmas/index.php)
+[Pemeriksaan Umum](http://localhost/apk%20puskesmas/index.php)
+[Klinik Gigi](http://localhost/apk%20puskesmas/index.php)
+[Kesehatan Ibu & Anak](http://localhost/apk%20puskesmas/index.php)
+[Laboratorium](http://localhost/apk%20puskesmas/index.php)
+
+###### Link Berguna
+- [Daftar Pasien](http://localhost/apk%20puskesmas/register.php)
+- [Login Akun](http://localhost/apk%20puskesmas/login.php)
+- [Cari Jadwal Dokter](http://localhost/apk%20puskesmas/index.php#jadwal)
+- [Tim Medis Kami](http://localhost/apk%20puskesmas/index.php#tim-medis)
+[Daftar Pasien](http://localhost/apk%20puskesmas/register.php)
+[Login Akun](http://localhost/apk%20puskesmas/login.php)
+[Cari Jadwal Dokter](http://localhost/apk%20puskesmas/index.php#jadwal)
+[Tim Medis Kami](http://localhost/apk%20puskesmas/index.php#tim-medis)
+
+###### Berlangganan Info
+Dapatkan pembaruan instan tentang jadwal dokter, promo layanan, dan donor darah terbaru.
+
+##### Profil Tenaga Medis
+[Ambil Antrean](http://localhost/apk%20puskesmas/register.php)
+

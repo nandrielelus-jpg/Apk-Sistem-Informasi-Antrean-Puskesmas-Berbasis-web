@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 120" width="540" height="120">
+  <!-- Puskesmas Symbol -->
+  <g transform="translate(6, 0)">
+    <polygon
+      points="60,6 110,34.5 110,85.5 60,114 10,85.5 10,34.5"
+      fill="#ffffff"
+      stroke="#00875a"
+      stroke-width="6.5"
+      stroke-linejoin="round"
+    />
+    <rect x="25" y="47" width="70" height="26" rx="4" fill="#00875a"/>
+    <rect x="47" y="25" width="26" height="70" rx="4" fill="#00875a"/>
+    <polygon points="60,45 76,57 44,57" fill="#ffffff"/>
+    <rect x="48" y="56" width="24" height="18" rx="2" fill="#ffffff"/>
+    <rect x="57" y="62" width="6" height="11" rx="1" fill="#00875a"/>
+    <rect x="54" y="65" width="12" height="4" rx="1" fill="#00875a"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="135" y="59" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="900" font-size="28" fill="#0f172a" letter-spacing="0.3">PUSKESMAS MAKASSAR</text>
+  <text x="135" y="87" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="600" font-size="18" fill="#334155" letter-spacing="0.5">PROVINSI SULAWESI SELATAN</text>
+</svg>

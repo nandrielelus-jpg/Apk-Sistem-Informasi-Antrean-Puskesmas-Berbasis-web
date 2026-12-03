@@ -1,0 +1,6 @@
+{
+    "phpcs.enable": false,
+    "phpmd.enable": false,
+    "phpSniffer.run": "never",
+    "php.validate.enable": false
+}
